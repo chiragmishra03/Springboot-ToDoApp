@@ -1,6 +1,7 @@
 package com.ToDoApp.controller;
 
 import com.ToDoApp.ToDo;
+import com.ToDoApp.service.ToDoService;
 import com.ToDoApp.utility.response.ApiResponse;
 import com.ToDoApp.utility.response.ResponseUtility;
 import org.springframework.http.HttpStatus;
@@ -15,7 +16,10 @@ public class ToDoController {
 
     private static List<ToDo> toDoList;
 
-    public ToDoController(){
+    private ToDoService toDoService;
+
+    public ToDoController(ToDoService toDoService){
+        this.toDoService = toDoService;
         toDoList = new ArrayList<>();
         toDoList.add(new ToDo(1,false,"Todo 1",1));
         toDoList.add(new ToDo(2,false,"Todo 2",2));
@@ -23,7 +27,7 @@ public class ToDoController {
 
     @GetMapping("/todo")
     @ResponseStatus(HttpStatus.OK)
-    public ResponseEntity<ApiResponse<List<ToDo>>> getTodo(@RequestParam(required = false,defaultValue = "false") boolean isCompleted){
+    public ResponseEntity<ApiResponse<List<ToDo>>> getTodo(@RequestParam(required = false,defaultValue = "false") boolean isCompleted) {
         List<ToDo> responseToDo = toDoList.stream().filter(toDo -> toDo.isCompleted()==isCompleted).toList();
         return ResponseUtility.success(HttpStatus.OK,"All todos retrieved successfully",responseToDo);
     }
